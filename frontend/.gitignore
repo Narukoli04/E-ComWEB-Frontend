@@ -1,0 +1,17 @@
+# Frontend - Node
+frontend/node_modules/
+frontend/build/
+frontend/.env
+frontend/.env.local
+
+# Frontend - IDE
+frontend/.idea/
+frontend/.vscode/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+

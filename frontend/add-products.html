@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Test Products</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            margin: 10px 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1>Add Test Products to Database</h1>
+    <p>Click the button below to add sample products to your ecommerce database.</p>
+    
+    <button onclick="addProducts()">Add Sample Products</button>
+    <button onclick="checkProducts()">Check Existing Products</button>
+    
+    <div id="result"></div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/api';
+
+        const sampleProducts = [
+            {
+                name: "Wireless Headphones",
+                description: "High-quality wireless headphones with noise cancellation",
+                price: 99.99,
+                imageUrl: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500"
+            },
+            {
+                name: "Smart Watch",
+                description: "Fitness tracking smart watch with heart rate monitor",
+                price: 199.99,
+                imageUrl: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"
+            },
+            {
+                name: "Laptop Stand",
+                description: "Ergonomic aluminum laptop stand for better posture",
+                price: 49.99,
+                imageUrl: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500"
+            },
+            {
+                name: "USB-C Hub",
+                description: "Multi-port USB-C hub with HDMI and card readers",
+                price: 39.99,
+                imageUrl: "https://images.unsplash.com/photo-1625948515291-69613efd103f?w=500"
+            },
+            {
+                name: "Mechanical Keyboard",
+                description: "RGB mechanical gaming keyboard with blue switches",
+                price: 129.99,
+                imageUrl: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500"
+            },
+            {
+                name: "Wireless Mouse",
+                description: "Ergonomic wireless mouse with precision tracking",
+                price: 29.99,
+                imageUrl: "https://images.unsplash.com/photo-1527814050087-3793815479db?w=500"
+            },
+            {
+                name: "Phone Case",
+                description: "Protective silicone phone case in multiple colors",
+                price: 19.99,
+                imageUrl: "https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=500"
+            },
+            {
+                name: "Portable Charger",
+                description: "20000mAh portable power bank with fast charging",
+                price: 34.99,
+                imageUrl: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=500"
+            }
+        ];
+
+        async function addProducts() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>Adding products...</p>';
+            
+            let successCount = 0;
+            let errorCount = 0;
+            let results = [];
+
+            for (const product of sampleProducts) {
+                try {
+                    const response = await fetch(`${API_URL}/products`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(product)
+                    });
+
+                    if (response.ok) {
+                        successCount++;
+                        results.push(`<p class="success">✓ Added: ${product.name}</p>`);
+                    } else {
+                        errorCount++;
+                        results.push(`<p class="error">✗ Failed: ${product.name} (${response.status})</p>`);
+                    }
+                } catch (error) {
+                    errorCount++;
+                    results.push(`<p class="error">✗ Error adding ${product.name}: ${error.message}</p>`);
+                }
+            }
+
+            resultDiv.innerHTML = `
+                <h3>Results:</h3>
+                <p><strong>${successCount} products added successfully</strong></p>
+                <p><strong>${errorCount} products failed</strong></p>
+                ${results.join('')}
+            `;
+        }
+
+        async function checkProducts() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>Checking products...</p>';
+
+            try {
+                const response = await fetch(`${API_URL}/products`);
+                
+                if (response.ok) {
+                    const products = await response.json();
+                    
+                    if (products.length === 0) {
+                        resultDiv.innerHTML = '<p class="error">No products found in database.</p>';
+                    } else {
+                        let productList = products.map(p => 
+                            `<p class="success">• ${p.name} - $${p.price}</p>`
+                        ).join('');
+                        
+                        resultDiv.innerHTML = `
+                            <h3>Found ${products.length} products:</h3>
+                            ${productList}
+                        `;
+                    }
+                } else {
+                    resultDiv.innerHTML = `<p class="error">Failed to fetch products (${response.status})</p>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
