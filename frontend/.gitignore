@@ -8,10 +8,16 @@ frontend/.env.local
 frontend/.idea/
 frontend/.vscode/
 
-# Logs
+# Logsgit add .
+
 *.log
 
 # OS
 .DS_Store
 Thumbs.db
 
+node_modules
+node_modules/
+dist/
+build/
+.env
